@@ -76,7 +76,18 @@ fn run_app<B: ratatui::backend::Backend>(
                     KeyCode::Char('l') | KeyCode::Enter => {
                         if let Some(selected_path) = app.tree_state.selected().last() {
                             if std::path::Path::new(selected_path).is_file() {
-                                if let Err(e) = set_wallpaper(selected_path) {
+                                if let Err(e) = set_wallpaper(selected_path, "dark") {
+                                    app.last_error = Some(e.to_string());
+                                }
+                            } else {
+                                app.toggle_expand();
+                            }
+                        }
+                    },
+                    KeyCode::Char(' ') | KeyCode::Enter => {
+                        if let Some(selected_path) = app.tree_state.selected().last() {
+                            if std::path::Path::new(selected_path).is_file() {
+                                if let Err(e) = set_wallpaper(selected_path,"light") {
                                     app.last_error = Some(e.to_string());
                                 }
                             } else {
