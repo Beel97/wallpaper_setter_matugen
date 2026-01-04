@@ -1,24 +1,14 @@
 use std::process::{Command, Stdio};
 
-pub fn set_wallpaper(path: &str) -> Result<(), Box<dyn std::error::Error>> {
-    // Set wallpaper with swww
-    let swww_status = Command::new("swww")
-        .arg("img")
-        .arg(path)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()?;
-
-    if !swww_status.success() {
-        return Err("Failed to execute swww command".into());
-    }
-
+pub fn set_wallpaper(path: &str, mode: &str) -> Result<(), Box<dyn std::error::Error>> {
     // Generate theme with matugen
     let matugen_status = Command::new("matugen")
         .arg("image")
         .arg(path)
         .arg("-m")
-        .arg("dark")
+        .arg(mode)
+        .arg("--type")
+        .arg("scheme-tonal-spot")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()?;
@@ -28,6 +18,24 @@ pub fn set_wallpaper(path: &str) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     Ok(())
+}
+
+pub fn get_matugen_colors(path: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let output = Command::new("matugen")
+        .arg("image")
+        .arg(path)
+        .arg("--show-colors")
+        .arg("--dry-run")
+        .arg("--type")
+        .arg("scheme-tonal-spot")
+        .output()?;
+
+    if output.status.success() {
+        Ok(String::from_utf8(output.stdout)?)
+    } else {
+        let stderr = String::from_utf8(output.stderr)?;
+        Err(format!("matugen failed: {}", stderr).into())
+    }
 }
 
 pub fn get_image_preview_text(
@@ -51,3 +59,4 @@ pub fn get_image_preview_text(
         Err(format!("chafa failed: {}", stderr).into())
     }
 }
+

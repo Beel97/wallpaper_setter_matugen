@@ -1,6 +1,6 @@
 use crate::config::Config;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use tui_tree_widget::TreeItem;
 
 fn build_recursive(path: &Path) -> Option<TreeItem<'static, String>> {

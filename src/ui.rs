@@ -2,10 +2,10 @@ use crate::app::App;
 use crate::commands;
 use ansi_to_tui::IntoText;
 use ratatui::{
-    prelude::{Constraint, Direction, Frame, Layout},
+    prelude::{Constraint, Direction, Frame, Layout, Rect},
     style::{Color, Modifier, Style},
     text::Text,
-    widgets::{Block, Borders, Paragraph},
+    widgets::{Block, Borders, Clear, Paragraph},
 };
 use std::fs;
 use tui_tree_widget::Tree;
@@ -30,7 +30,7 @@ pub fn draw(f: &mut Frame, app: &mut App) {
 
     let preview_chunk = right_chunks[0];
     let preview_block = Block::default().title("Preview").borders(Borders::ALL);
-    
+
     let preview_content = if let Some(selected_path) = app.tree_state.selected().last() {
         let path = std::path::Path::new(selected_path);
         if path.is_file() {
@@ -81,4 +81,46 @@ pub fn draw(f: &mut Frame, app: &mut App) {
 
     let metadata_paragraph = Paragraph::new(metadata_text).block(metadata_block);
     f.render_widget(metadata_paragraph, right_chunks[1]);
+
+    if app.show_colors {
+        let area = centered_rect(80, 80, f.area());
+        let color_text = if let Some(colors) = &app.matugen_colors {
+            colors.as_bytes().into_text().unwrap_or_default()
+        } else {
+            Text::raw("Loading colors...")
+        };
+
+        let paragraph = Paragraph::new(color_text)
+            .block(Block::default().title("Matugen Colors").borders(Borders::ALL));
+
+        f.render_widget(Clear, area); //this clears the background
+        f.render_widget(paragraph, area);
+    }
+}
+
+/// helper function to create a centered rect using up certain percentage of the available rect `r`
+fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
+    let popup_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints(
+            [
+                Constraint::Percentage((100 - percent_y) / 2),
+                Constraint::Percentage(percent_y),
+                Constraint::Percentage((100 - percent_y) / 2),
+            ]
+            .as_ref(),
+        )
+        .split(r);
+
+    Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints(
+            [
+                Constraint::Percentage((100 - percent_x) / 2),
+                Constraint::Percentage(percent_x),
+                Constraint::Percentage((100 - percent_x) / 2),
+            ]
+            .as_ref(),
+        )
+        .split(popup_layout[1])[1]
 }

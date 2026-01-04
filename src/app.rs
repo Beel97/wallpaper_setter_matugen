@@ -10,6 +10,8 @@ pub struct App {
     pub wallpaper_items: Vec<TreeItem<'static, String>>,
     pub last_error: Option<String>,
     pub last_g_press: Option<Instant>,
+    pub show_colors: bool,
+    pub matugen_colors: Option<String>,
 }
 
 impl App {
@@ -27,6 +29,8 @@ impl App {
             wallpaper_items,
             last_error: None,
             last_g_press: None,
+            show_colors: false,
+            matugen_colors: None,
         }
     }
 
