@@ -51,7 +51,24 @@ fn run_app<B: ratatui::backend::Backend>(
                 app.last_error = None;
 
                 if app.show_colors {
-                    app.show_colors = false;
+                    match key.code {
+                        KeyCode::Char('q') | KeyCode::Char('d') | KeyCode::Esc => {
+                            app.show_colors = false;
+                        }
+                        KeyCode::Char('j') | KeyCode::Down => {
+                            app.color_scroll = app.color_scroll.saturating_add(1);
+                        }
+                        KeyCode::Char('k') | KeyCode::Up => {
+                            app.color_scroll = app.color_scroll.saturating_sub(1);
+                        }
+                        KeyCode::Char('g') => {
+                            app.color_scroll = 0;
+                        }
+                        KeyCode::Char('G') => {
+                            app.color_scroll = u16::MAX;
+                        }
+                        _ => {}
+                    }
                 } else {
                     // Handle 'gg' combo
                     if key.code != KeyCode::Char('g') {
@@ -91,6 +108,7 @@ fn run_app<B: ratatui::backend::Backend>(
                             if let Some(selected_path) = app.tree_state.selected().last() {
                                 if std::path::Path::new(selected_path).is_file() {
                                     app.show_colors = true;
+                                    app.color_scroll = 0;
                                     match get_matugen_colors(selected_path) {
                                         Ok(colors) => app.matugen_colors = Some(colors),
                                         Err(e) => app.last_error = Some(e.to_string()),
@@ -110,6 +128,7 @@ fn run_app<B: ratatui::backend::Backend>(
                         _ => {}
                     }
                 }
+
             }
         }
 

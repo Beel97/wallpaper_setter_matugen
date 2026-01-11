@@ -12,6 +12,7 @@ pub struct App {
     pub last_g_press: Option<Instant>,
     pub show_colors: bool,
     pub matugen_colors: Option<String>,
+    pub color_scroll: u16,
 }
 
 impl App {
@@ -31,6 +32,7 @@ impl App {
             last_g_press: None,
             show_colors: false,
             matugen_colors: None,
+            color_scroll: 0,
         }
     }
 
@@ -59,6 +61,7 @@ impl App {
         self.tree_state.select_last();
     }
 
+    #[allow(dead_code)]
     pub fn tick(&self) {
         // Future-proofing for more complex state updates
     }
