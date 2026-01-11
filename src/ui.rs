@@ -91,7 +91,8 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         };
 
         let paragraph = Paragraph::new(color_text)
-            .block(Block::default().title("Matugen Colors").borders(Borders::ALL));
+            .block(Block::default().title("Matugen Colors").borders(Borders::ALL))
+            .scroll((app.color_scroll, 0));
 
         f.render_widget(Clear, area); //this clears the background
         f.render_widget(paragraph, area);
