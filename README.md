@@ -1,5 +1,7 @@
 # Wallpaper Setter with Matugen
 
+![Wallpaper Setter](assets/example.png)
+
 A terminal-based wallpaper setter that uses `matugen` to generate color schemes from the selected wallpaper.
 
 ## Features
@@ -57,3 +59,7 @@ cargo run
 | `g` | Scroll to top |
 | `G` | Scroll to bottom |
 | `d` / `q` / `Esc` | Close window |
+
+## Acknowledgements
+
+- Wallpapers from [CozyPixels](https://github.com/SleepyCatHey/CozyPixels)
